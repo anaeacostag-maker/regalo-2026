@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1F3A2E">
+<title>Calendario de Adviento</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: una sola columna estrecha, cabecera con guirnalda y una rejilla de 24 puertas (4 columnas en celular, 6 en pantallas anchas). */
+:root {
+  --bg: #1F3A2E;
+  --surface: #2A4A3A;
+  --fg: #F4EBDD;
+  --muted: #B4C9BB;
+  --accent: #E3B95F;
+  --accent-fill: #D9A441;
+  --accent-ink: #17302A;
+  --berry: #C0494D;
+  --line: rgba(244, 235, 221, 0.35);
+  --line-soft: #5E7F6C;
+  --special-line: #8A7340;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 28px 36px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; }
+.garland { display: block; width: 100%; height: 18px; }
+.wrap { position: relative; z-index: 1; }
+.scene { display: block; margin: 8px auto 0; image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100%; }
+.snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; image-rendering: pixelated; }
+.eyebrow {
+  margin: 16px 0 0;
+  font-size: 12px; line-height: 14px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent);
+}
+h1 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-weight: 500; font-size: 44px; line-height: 1.05;
+  text-wrap: balance;
+}
+.sub { margin: 10px 0 0; font-size: 16px; color: var(--muted); }
+.status { margin: 18px 0 0; font-size: 15px; font-weight: 500; }
+.prog { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.prog-text { font-size: 13px; line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 4px; border-radius: 2px; background: var(--surface); overflow: hidden; }
+.bar-fill { height: 100%; width: 0; border-radius: 2px; background: var(--accent-fill); transition: width 0.4s ease; }
+
+.grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.door {
+  position: relative;
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.door:active { transform: scale(0.97); }
+.door:focus-visible, .btn:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.door .n { font-family: var(--font-display); font-size: 30px; line-height: 1; font-weight: 500; font-variant-numeric: lining-nums; }
+.door .cap { font-size: 11px; line-height: 13px; letter-spacing: 0.04em; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.door .lock { position: absolute; top: 7px; right: 7px; width: 12px; height: 12px; }
+.door.is-locked { background: var(--surface); border-color: var(--surface); color: var(--muted); }
+.door.is-special { border-color: var(--special-line); }
+.door.is-special .cap { color: var(--accent); }
+.door.is-new { border-color: var(--accent); }
+.door.is-new .cap { color: var(--accent); font-weight: 600; }
+.door.is-today { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); }
+.door.is-today .cap { color: var(--accent-ink); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .door.is-today { animation: glow 2.6s ease-in-out infinite; }
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(227, 185, 95, 0); }
+    50% { box-shadow: 0 0 0 6px rgba(227, 185, 95, 0.22); }
+  }
+  dialog[open] { animation: rise 0.25s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+}
+.foot { margin: 26px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); text-align: center; }
+.foot + .foot { margin-top: 8px; }
+
+dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: auto;
+}
+dialog::backdrop { background: rgba(10, 24, 18, 0.72); }
+.sheet { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.sheet .eyebrow { margin: 0; }
+.sheet h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 32px; line-height: 1.1; text-wrap: balance; }
+.de { margin: -6px 0 0; font-family: var(--font-display); font-style: italic; font-size: 18px; line-height: 1.3; color: var(--accent); }
+.msg { margin: 0; padding: 18px; border-radius: 16px; background: var(--surface); font-size: 16px; line-height: 1.55; }
+.env { margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 15px; }
+.env svg { flex: none; }
+.link { color: var(--fg); font-weight: 500; }
+.file { margin: 0; padding: 16px; border-radius: 16px; border: 1px solid var(--accent); display: flex; flex-direction: column; gap: 10px; }
+.file-title { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.2; font-weight: 500; }
+.file-detail { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.file-steps { margin: 0; padding-left: 22px; font-size: 14px; line-height: 1.5; color: var(--fg); display: flex; flex-direction: column; gap: 6px; }
+.file-btn { min-height: 46px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent-fill); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
+.file-btn:disabled { opacity: 0.7; cursor: default; }
+.file-audio { width: 100%; min-height: 44px; }
+.file-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.file-status { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); min-height: 18px; }
+.btn {
+  min-height: 46px; padding: 0 20px; border-radius: 12px;
+  border: 1px solid var(--line); background: transparent; color: var(--fg);
+  font: inherit; font-weight: 500; cursor: pointer;
+}
+
+button</style>
+</head>
+<body>
+
+<canvas class="snow" id="snow" aria-hidden="true"></canvas>
+<main class="wrap">
+  <svg class="garland" aria-hidden="true">
+    <defs>
+      <pattern id="gp" x="0" y="0" width="117" height="18" patternUnits="userSpaceOnUse">
+        <path d="M0 7 Q9.75 19 19.5 7 T39 7 T58.5 7 T78 7 T97.5 7 T117 7" fill="none" stroke-width="1.5" style="stroke: var(--line-soft)"/>
+        <circle cx="9.75" cy="14" r="3.5" style="fill: var(--accent)"/>
+        <circle cx="48.75" cy="14" r="3.5" style="fill: var(--fg)"/>
+        <circle cx="87.75" cy="14" r="3.5" style="fill: var(--berry)"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="18" fill="url(#gp)"/>
+  </svg>
+  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+  <p class="eyebrow">Frohe Adventszeit · 2026</p>
+  <h1 id="titulo">Para ti</h1>
+  <p class="sub">Una puerta por día, hasta Nochebuena.</p>
+  <p class="status" id="status"></p>
+  <div class="prog">
+    <span class="prog-text" id="prog-text"></span>
+    <div class="bar" role="progressbar" aria-label="Puertas abiertas" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="bar"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Cada puerta se abre a las 00:00 del día que le toca. Si alguna se te pasa, queda abierta.</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="sheet">
+    <p class="eyebrow" id="dlg-eyebrow"></p>
+    <h2 id="dlg-title"></h2>
+    <p class="de" id="dlg-de" hidden></p>
+    <p class="msg" id="dlg-msg"></p>
+    <p class="env" id="dlg-env" hidden>
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="17" height="12" rx="2"/><path d="M3 6.5 L11 12 L19 6.5"/></svg>
+      <span id="dlg-env-text"></span>
+    </p>
+    <div class="file" id="dlg-file" hidden>
+      <p class="file-title" id="dlg-file-title"></p>
+      <p class="file-detail" id="dlg-file-detail"></p>
+      <ol class="file-steps" id="dlg-file-steps" hidden></ol>
+      <audio class="file-audio" id="dlg-file-audio" controls preload="none" hidden></audio>
+      <button type="button" class="file-btn" id="dlg-file-btn">Descargar PDF</button>
+      <p class="file-status" id="dlg-file-status" role="status"></p>
+    </div>
+    <a class="link" id="dlg-link" href="#" target="_blank" rel="noopener" hidden></a>
+    <button type="button" class="btn" id="dlg-close">Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- Ajustes que puedes cambiar ----
+  var YEAR = 2026;
+  var NOMBRE = 'Juliane'; // Nombre de tu amiga. Vacío muestra "Para ti".
+
+  // Un mensaje por puerta (t = título, de = línea en alemán, b = mensaje).
+  // env: true agrega el aviso "Abre la bolsita N de tu caja".
+  // link: { label: 'Escuchar la playlist', href: 'https://...' } agrega un enlace opcional.
+  // file: { label, detail, path, filename } agrega un botón para descargar un PDF que va publicado junto a la página.
+  var DAYS = {
+    1:  { t: 'Empieza diciembre', de: 'Frohe Adventszeit', env: true,
+          b: 'Moin, Juli. Hoy se abre la primera puerta 🎄 Durante 24 días vas a encontrar aquí un detalle solo para ti. No hay nada que hacer, solo abrir, leer y dejar que te saque una sonrisa ✨ Cada día, una bolsita de tu caja y una puerta aquí, una por día y sin adelantarse 😉' },
+    2:  { t: 'Para plantar', de: 'Tulpen für den Frühling', env: true,
+          b: 'Hoy el regalo no se abre, se planta 🌷 En tu bolsita hay tres bulbos de tulipán, de colores surtidos. Ponlos en una maceta con tierra, con la punta hacia arriba, y déjalos en un lugar fresco, como un balcón o una ventana fría. Riégalos poco. Mientras afuera todo está gris, ellos trabajan en silencio, y en primavera te devuelven flores ✨ Una cosa buena que empieza en diciembre y florece después 💛' },
+    3:  { t: 'Hoy es tu día', de: 'Alles Gute zum Geburtstag!', env: true,
+          b: 'Feliz cumpleaños, Juli 🎂🎉 Hoy el calendario te celebra a ti, que siempre te acuerdas de todos. Ojalá tengas un día lleno de cosas lindas, de principio a fin, y que te sientas muy consentida 💛 En tu bolsita hay un regalito para ti, pensado para este día 💎' },
+    4:  { t: 'Nikolaustag', de: 'Schönen Nikolaustag!', env: true,
+          b: 'En Alemania hoy los zapatos se llenan de cositas dulces 🍬 Esta vez te toca a ti: en tu bolsita hay algo para que el día sea un poquito más dulce 🍫🎁' },
+    5:  { t: 'Sin prisa', env: false,
+          file: { label: 'Tu fondo de pantalla navideño', detail: 'Es una imagen descargable para el fondo del celular, con luces, nieve y un pueblito de Adviento. Descárgala y ponla como fondo de pantalla cuando quieras 📱✨', path: 'fondo-navidad-juli.png', filename: 'Fondo de pantalla navideño.png', btn: 'Descargar imagen' },
+          b: 'Hoy no tienes que rendirle cuentas a nadie 🛋️ Un sábado lento también es un plan perfecto: mantita, algo rico (un Franzbrötchen, si encuentras uno 🥐) y cero prisa 💛 Y hoy te dejo un regalito digital: una imagen para el fondo de tu celular, así el Adviento te acompaña todo el mes 🎄' },
+    6:  { t: 'Segundo domingo de Adviento', de: 'Zweiter Advent', env: false,
+          file: { label: 'Tu kit para respirar y volver al presente', detail: 'Una guía corta con ejercicios de respiración y de enraizamiento, para bajar el ritmo cuando lo necesites. No hace falta hacerlos todos: elige el que más te llame la atención y pruébalo cuando quieras 🌿', path: 'kit-enraizamiento.pdf', filename: 'Kit de técnicas de enraizamiento.pdf' },
+          b: 'Ya van dos domingos 🕯️🕯️ Si puedes, regálate diez minutos de silencio con una luz tenue y nada más. El Adviento trata de esperar con calma, y tú te mereces ese descanso ✨ Hoy te dejo también una guía cortita con ejercicios para respirar y bajar el ritmo, para cuando algún día se acelere todo 🌿' },
+    7:  { t: 'Lunes con calma', env: true,
+          b: 'Para empezar la semana: no tiene que salir perfecta, solo avanzar un poquito cada día 🌟 Lo vas a hacer muy bien, como siempre 💪 En tu bolsita hay algo chiquito para ayudarte a organizar la semana 📝' },
+    8:  { t: 'Haces más cálido el lugar', env: true,
+          b: 'Hay personas que hacen más agradable cualquier lugar donde están ☀️ Tú eres una de ellas 💛 Ahora que tienes un nuevo castillo, pensé que tus llaves necesitarían algo acorde 🗝️✨ Mira en tu bolsita.' },
+    9:  { t: 'Algo que esperar con ganas', env: true,
+          b: 'Pon en tu agenda algo que te haga ilusión, aunque sea chiquito: una película 🎬, un paseo, un chocolate caliente 🍫 Tener algo esperando te alegra toda la semana. En tu bolsita hay algo para jugar un rato y ver qué te depara el día 🔮' },
+    10: { t: 'Luces de diciembre', env: true,
+          b: 'Diciembre tiene algo que no tienen los otros meses: las luces ✨ Si hoy sales al anochecer, mira alguna con calma y deja que te caliente un poquito el corazón. Si te recuerda a las de Hamburgo, mejor todavía 💛 En tu bolsita hay algo para decorar lo que quieras 🎀' },
+    11: { t: 'Viernes', env: true,
+          b: 'Terminó otra semana 🎉 Tómate el fin de semana con la misma ternura con la que tratas a todo el mundo 🤍 Te lo ganaste. En tu bolsita hay otro detallito dulce para arrancar el fin de semana 🍫' },
+    12: { t: 'Plätzchen y mantas', env: true,
+          b: 'Sábado de Plätzchen 🍪, mantas y una película de Navidad 🎄 si te provoca. Y si prefieres otra cosa, también está perfecto. Lo importante es que sea a tu gusto 💛 En tu bolsita hay algo rico para acompañar la manta 🍫' },
+    13: { t: 'Un domingo de papel', de: 'Dritter Advent', env: true,
+          b: 'Tercer domingo de Adviento 🕯️🕯️🕯️ Hoy en tu bolsita hay hojitas de colores para hacer origami 🌸 Es un buen domingo para sentarte con una manta, un té y las manos ocupadas, sin pantallas y sin prisa. Dobla una grulla, un corazón o lo que se te ocurra ✨ Si te sale chueco, queda igual de bonito, y si te sale perfecto, tienes un adorno para la mesa 💛' },
+    14: { t: 'Pequeñas victorias', de: 'Himmel und Hölle', env: false,
+          file: { label: 'Tu comecocos de ánimo', detail: 'Es un juego de papel, el que en Alemania se conoce como "Himmel und Hölle". Lo imprimes, lo doblas y lo usas: cada solapa esconde una frase de ánimo 🌈 Así se arma:', steps: ['Imprime la hoja y recorta el cuadrado por la línea punteada.', 'Ponlo con el dibujo hacia la mesa y dobla las cuatro esquinas hacia el centro.', 'Dale la vuelta y dobla otra vez las cuatro esquinas hacia el centro.', 'Dobla el cuadrado por la mitad, ábrelo y dóblalo por la mitad en el otro sentido.', 'Mete el pulgar y el índice de cada mano en los cuatro bolsillos de abajo y junta las puntas.', 'Para jugar: elige uno de los dibujos de afuera, abre y cierra contando, elige uno de los números que ves y levanta esa solapa. Ahí está tu frase.'], path: 'comecocos-animo.pdf', filename: 'Comecocos de ánimo.pdf' },
+          b: 'Hoy toca un jueguito de papel 🌈 Te dejé un comecocos de ánimo: lo imprimes, lo recortas y lo doblas, y cada solapa esconde una frase para días como hoy. Para jugar sola o con quien tengas cerca, y para celebrar algo chiquito que hayas hecho bien, aunque nadie lo haya notado 🌟 Cuenta igual, y mucho 😊' },
+    15: { t: 'Gemütlichkeit', env: true,
+          b: 'Tú conoces mejor que yo esa palabra que no se traduce 🤍 Ojalá hoy tengas un buen rato de eso: abrigada, tranquila y a gusto, como en una tarde de Schietwetter hamburgués, con lluvia afuera y todo calentito adentro 🧣☕ Y para completar el plan, en tu bolsita hay algo para que estés todavía más abrigada 🧦' },
+    16: { t: 'Gracias', env: true,
+          b: 'Gracias por ser como eres, Juli 🤍 Por acordarte siempre de los demás y por tu manera de estar. Hoy el agradecimiento es para ti 💛 En tu bolsita hay un detallito para tu escritorio 🤍' },
+    17: { t: 'Una canción', env: true,
+          b: 'Hoy ponte una canción que te guste 🎶 y escúchala entera, sin hacer nada más. Puede ser navideña o no. Solo tú y la música 🎧 En tu bolsita hay algo gracioso para sacarte una sonrisa en el escritorio ✏️' },
+    18: { t: 'Ya casi', env: true,
+          b: 'Falta poquito para las fiestas 🎁 Que el viernes te llegue ligero y que el fin de semana te encuentre descansada y feliz 🌲 En tu bolsita hay algo para acompañar tus próximas lecturas 📖' },
+    19: { t: 'Esta canción es tuya', de: 'Ein Lied für dich', env: false,
+          file: { label: 'Tu canción: «Frohe Weihnachten, Juli»', detail: 'Es una canción hecha especialmente para ti, con tu nombre. Dale play aquí mismo o descárgala para tenerla en el celular 🎶', path: 'cancion-frohe-weihnachten-juli.mp3', filename: 'Frohe Weihnachten, Juli.mp3', btn: 'Descargar canción', audio: true },
+          b: 'Hoy la sorpresa se escucha 🎶 Hay una canción hecha solo para ti, con tu nombre. Ponte los audífonos, busca un ratito tranquilo y dale play 🎧 Y cuando termine, piensa en tres cosas buenas de estas semanas ✨ Seguro que tienes más de tres 💛' },
+    20: { t: 'Cuarto domingo de Adviento', de: 'Vierter Advent', env: false,
+          file: { label: 'Tu plan de acción para momentos difíciles', detail: 'Es una hoja imprimible para llenar a mano: lo que no te ayuda, tu red de apoyo, tus formas de distraerte, tu kit de emergencia emocional y un modo "pasito a pasito". Imprímela cuando quieras y guárdala donde la tengas a mano 🌿', path: 'plan-accion-momentos-dificiles.pdf', filename: 'Plan de acción para momentos difíciles.pdf' },
+          b: 'Llegó el último domingo de Adviento 🕯️🕯️🕯️🕯️ Cuatro semanas de esperar con calma y ya casi estamos. Que hoy sea un día tranquilo, lleno de cosas ricas y de gente linda 🤍 Hoy te dejo también una hojita para tener a mano, por si algún día el año se te hace cuesta arriba. No hay que llenarla hoy ni explicarle nada a nadie: es tuya, para guardarla y usarla cuando la necesites 💛' },
+    21: { t: 'El día más corto', env: true,
+          b: 'Hoy es el día con menos luz del año 🌙 En Hamburgo ni llegan a ocho horas. A partir de ahora la luz vuelve un poquito cada día. Esta noche enciende algo bonito, una vela o las luces del árbol, y deja que todo se ponga acogedor ✨ En tu bolsita hay una dosis de optimismo para el día más corto del año ☀️' },
+    22: { t: 'Respira', env: true,
+          b: 'Faltan pocos días y todo parece acelerarse ⏳ Antes de seguir, tres respiraciones largas 🌬️ Tú puedes con todo, y si hoy no puedes, también está bien 🤍 En tu bolsita hay algo rico para acompañar un té y tomarte un descanso 🍪' },
+    23: { t: 'Mañana es Heiligabend', env: true,
+          b: 'Una puerta más y termina el calendario 🎄 Antes de las fiestas: descansa, come rico 🍽️ y no te exijas nada. Mañana empieza lo bueno 🌟 En tu bolsita hay una pequeña sorpresa. Ábrela sin saber qué hay dentro 🎁' },
+    24: { t: 'Heiligabend', env: false,
+          file: { label: 'Tu workbook de fin de año', detail: 'Un regalito para los días antes de Año Nuevo: un workbook para cerrar el año con calma y empezar el nuevo con intención. Son 11 páginas y funciona mejor impreso, para escribir a mano 📖', path: 'workbook-cierre-consciente.pdf', filename: 'Workbook Un cierre consciente y renovado.pdf' },
+          b: 'Juli, última puerta, y la más importante 🎁 Todo este calendario dice una sola cosa: ERES QUERIDA 💛 Gracias por existir, y por tu calidez. Que esta noche tengas luz, calma y mucho cariño a tu alrededor 🕯️✨ Frohe Weihnachten, de corazón 🎄' }
+  };
+
+  var ESPECIAL = { 3: 'cumpleaños', 4: 'Nikolaus', 6: 'Adviento', 13: 'Adviento', 20: 'Adviento', 24: 'Nochebuena' };
+
+  // ---- Utilidades ----
+  var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  var DIAS_CORTO = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var SEEN_KEY = 'adviento-' + YEAR + '-vistas';
+  var DAY_MS = 86400000;
+
+  var lastN = null;
+  var currentFile = null;
+  var seen = loadSeen();
+
+  function $(id) { return document.getElementById(id); }
+  function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function hoy() { return startOfDay(new Date()); }
+  function fmtLargo(d) { return DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtInput(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseInput(s) {
+    var p = s.split('-');
+    if (p.length !== 3) return null;
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function unlockDate(n) { return new Date(YEAR, 11, n); }
+  function stateOf(n) {
+    var t = hoy().getTime(), u = unlockDate(n).getTime();
+    if (t > u) return 'open';
+    if (t === u) return 'today';
+    return 'locked';
+  }
+  function loadSeen() {
+    try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); }
+    catch (e) { return new Set(); }
+  }
+  function saveSeen() {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seen))); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  // ---- Render ----
+  var LOCK_SVG = '<svg class="lock" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5.2" width="8" height="5.3" rx="1.2"/><path d="M4 5.2 V3.8 a2 2 0 0 1 4 0 V5.2"/></svg>';
+
+  function captionFor(n, st) {
+    if (st === 'today') return 'hoy';
+    if (ESPECIAL[n]) return ESPECIAL[n];
+    if (st === 'open') return seen.has(n) ? 'abierta' : 'nueva';
+    return DIAS_CORTO[unlockDate(n).getDay()];
+  }
+
+  function render() {
+    var t = hoy();
+    var first = unlockDate(1), last = unlockDate(24);
+    var status;
+    if (t < first) {
+      var faltan = Math.round((first - t) / DAY_MS);
+      status = faltan === 1 ? 'Falta 1 día para abrir la primera puerta.' : 'Faltan ' + faltan + ' días para abrir la primera puerta.';
+    } else if (t <= last) {
+      status = 'Hoy es ' + fmtLargo(t) + '. Toca la puerta ' + t.getDate() + '.';
+    } else {
+      status = 'Frohe Weihnachten. Todas las puertas están abiertas.';
+    }
+    $('status').textContent = status;
+    $('titulo').textContent = NOMBRE ? 'Para ' + NOMBRE : 'Para ti';
+
+    var grid = $('grid');
+    var frag = document.createDocumentFragment();
+    var abiertas = 0;
+    for (var n = 1; n <= 24; n++) {
+      var st = stateOf(n);
+      if (seen.has(n) && st !== 'locked') abiertas++;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.n = String(n);
+      var cls = 'door is-' + st;
+      if (ESPECIAL[n]) cls += ' is-special';
+      if (st === 'open' && !seen.has(n)) cls += ' is-new';
+      b.className = cls;
+      var fecha = fmtLargo(unlockDate(n));
+      b.setAttribute('aria-label',
+        st === 'locked' ? 'Puerta ' + n + ', se abre el ' + fecha
+        : st === 'today' ? 'Puerta ' + n + ', hoy, abrir'
+        : 'Puerta ' + n + (seen.has(n) ? ', ya abierta' : ', nueva') + ', abrir');
+      b.innerHTML = (st === 'locked' ? LOCK_SVG : '') + '<span class="n">' + n + '</span><span class="cap"></span>';
+      b.querySelector('.cap').textContent = captionFor(n, st);
+      frag.appendChild(b);
+    }
+    grid.textContent = '';
+    grid.appendChild(frag);
+
+    $('prog-text').textContent = abiertas + ' de 24 puertas abiertas';
+    $('bar-fill').style.width = (abiertas / 24 * 100) + '%';
+    $('bar').setAttribute('aria-valuenow', String(abiertas));
+  }
+
+  // ---- Puerta abierta ----
+  var dlg = $('dlg');
+
+  function openDoor(n) {
+    var st = stateOf(n);
+    var d = unlockDate(n);
+    lastN = n;
+    currentFile = null;
+    $('dlg-file').hidden = true;
+    $('dlg-file-status').textContent = '';
+    $('dlg-eyebrow').textContent = 'Puerta ' + n + ' · ' + fmtLargo(d);
+    if (st === 'locked') {
+      $('dlg-title').textContent = 'Todavía no';
+      $('dlg-de').hidden = true;
+      $('dlg-msg').textContent = 'Esta puerta se abre el ' + fmtLargo(d) + ' a las 00:00. Vuelve ese día.';
+      $('dlg-env').hidden = true;
+      $('dlg-link').hidden = true;
+    } else {
+      var data = DAYS[n] || { t: 'Puerta ' + n, b: '', env: false };
+      $('dlg-title').textContent = data.t;
+      $('dlg-de').hidden = !data.de;
+      $('dlg-de').textContent = data.de || '';
+      $('dlg-msg').textContent = data.b;
+      $('dlg-env').hidden = !data.env;
+      $('dlg-env-text').textContent = 'Abre la bolsita ' + n + ' de tu caja.';
+      if (data.link && data.link.href) {
+        $('dlg-link').hidden = false;
+        $('dlg-link').textContent = data.link.label || 'Abrir enlace';
+        $('dlg-link').href = data.link.href;
+      } else {
+        $('dlg-link').hidden = true;
+      }
+      if (data.file) {
+        currentFile = data.file;
+        $('dlg-file-title').textContent = data.file.label;
+        $('dlg-file-detail').textContent = data.file.detail;
+        $('dlg-file-btn').textContent = data.file.btn || 'Descargar PDF';
+        var stepsEl = $('dlg-file-steps');
+        stepsEl.textContent = '';
+        (data.file.steps || []).forEach(function (s) { var li = document.createElement('li'); li.textContent = s; stepsEl.appendChild(li); });
+        stepsEl.hidden = !(data.file.steps && data.file.steps.length);
+        var audioEl = $('dlg-file-audio');
+        if (data.file.audio) { audioEl.src = data.file.path; audioEl.hidden = false; }
+        else { audioEl.removeAttribute('src'); audioEl.hidden = true; }
+        $('dlg-file').hidden = false;
+      }
+      seen.add(n); saveSeen();
+    }
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  function closeDoor() {
+    if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+    afterClose();
+  }
+  function afterClose() {
+    try { var au = $('dlg-file-audio'); if (au && !au.paused) au.pause(); } catch (e) { /* sin audio */ }
+    render();
+    if (lastN) {
+      var btn = document.querySelector('[data-n="' + lastN + '"]');
+      if (btn) btn.focus();
+    }
+  }
+
+  $('grid').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.door') : null;
+    if (btn) openDoor(+btn.dataset.n);
+  });
+  $('dlg-close').addEventListener('click', closeDoor);
+  $('dlg-file-btn').addEventListener('click', function () {
+    var f = currentFile;
+    if (!f) return;
+    var status = $('dlg-file-status');
+    try {
+      var a = document.createElement('a');
+      a.href = f.path;
+      a.download = f.filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      status.textContent = 'Listo, tu descarga está en camino 💛';
+    } catch (e) {
+      window.open(f.path, '_blank');
+      status.textContent = 'Se abrió el archivo en otra pestaña. Desde ahí puedes guardarlo 💛';
+    }
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) closeDoor(); });
+  dlg.addEventListener('close', afterClose);
+
+  // ---- Escena de pixeles navideños (solo decoración) ----
+  (function pixelScene() {
+    var cv = document.getElementById('scene'), sn = document.getElementById('snow');
+    if (!cv || !sn || !cv.getContext || !sn.getContext) return;
+    var c = cv.getContext('2d'), sc = sn.getContext('2d');
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var PAL = { b: '#9A6A47', d: '#6B4630', a: '#E3B95F', w: '#F4EBDD', r: '#E0535A', k: '#17302A',
+                g: '#2F7A57', G: '#4FA073', t: '#7A5230', y: '#FFD98A', s: '#C0494D', S: '#8F2E33', m: '#E3B95F' };
+    var DEER = ['.........a.a.', '.........aaa.', '........bbbb.', '.......bbbkbr',
+                '..bbbbbbbbbb.', '.bbbbbbbbbbb.', 'wbbbbbbbbbb..', '.bbbbbbbbbd..'];
+    var LEGS = [['.d.d....d.d..', '.d.d....d.d..', '.d.d....d.d..'],
+                ['..d.d..d.d...', '..d.d..d.d...', '..d.d..d.d...']];
+    var SLEIGH = ['..mm.rr.......', '..mm.rr.......', 'sssssssssssss.', 'SsssssssssssS.',
+                  '.SSSSSSSSSSS..', 'mmmmmmmmmmmmm.', 'm...........mm'];
+    var TREE = ['.....y.....', '.....g.....', '....ggg....', '....gLg....', '...ggggg...', '...gGgLg...',
+                '..ggggggg..', '..gLgGgLg..', '.ggggggggg.', '.gGgLggggg.', 'ggggggggggg', '.....t.....', '.....t.....'];
+    var LIGHTS = ['#E3B95F', '#E0535A', '#F4EBDD'];
+    var H = 30, S = 3, W = 100, frame = 0, tStart = 0;
+    var stars = [], bandSnow = [], bumps = [], flakes = [];
+    var deer = { x: 24, dir: 1 };
+    var raf = 0, last = 0;
+
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    function spr(ctx, rows, x, y, flip, colorFn) {
+      var w = rows[0].length;
+      for (var j = 0; j < rows.length; j++) {
+        var row = rows[j];
+        for (var i = 0; i < row.length; i++) {
+          var ch = row.charAt(i);
+          if (ch === '.') continue;
+          ctx.fillStyle = ch === 'L' && colorFn ? colorFn(i, j) : PAL[ch] || '#fff';
+          ctx.fillRect(Math.round(flip ? x + (w - 1 - i) : x + i), Math.round(y) + j, 1, 1);
+        }
+      }
+    }
+
+    function sizeScene() {
+      var avail = (cv.parentNode && cv.parentNode.clientWidth) || 320;
+      S = avail >= 560 ? 4 : 3;
+      W = Math.max(90, Math.floor(avail / S));
+      cv.width = W; cv.height = H;
+      cv.style.width = (W * S) + 'px';
+      cv.style.height = (H * S) + 'px';
+      stars = []; for (var i = 0; i < 14; i++) stars.push({ x: Math.floor(rnd(2, W - 2)), y: Math.floor(rnd(1, H - 16)), o: Math.floor(rnd(0, 3)) });
+      bandSnow = []; for (i = 0; i < 22; i++) bandSnow.push({ x: rnd(0, W), y: rnd(0, H - 4), v: rnd(0.08, 0.2), p: rnd(0, 6) });
+      bumps = []; for (i = 0; i < W; i++) bumps.push(Math.random() < 0.18 ? 1 : 0);
+      deer.x = Math.min(Math.max(deer.x, 22), W - 34);
+    }
+    function sizeSnow() {
+      sn.width = Math.max(1, Math.floor(window.innerWidth / 3));
+      sn.height = Math.max(1, Math.floor(window.innerHeight / 3));
+      sn.style.width = '100%'; sn.style.height = '100%';
+      var n = Math.min(70, Math.floor(sn.width * sn.height / 900));
+      flakes = []; for (var i = 0; i < n; i++) flakes.push({ x: rnd(0, sn.width), y: rnd(0, sn.height), v: rnd(0.12, 0.45), p: rnd(0, 6), o: rnd(0.25, 0.7) });
+    }
+
+    function drawScene(ts) {
+      c.clearRect(0, 0, W, H);
+      var i, f;
+      for (i = 0; i < stars.length; i++) {
+        f = (Math.floor(frame / 14) + stars[i].o) % 3;
+        c.fillStyle = f === 0 ? '#F4EBDD' : (f === 1 ? '#E3B95F' : '#5E7F6C');
+        c.fillRect(stars[i].x, stars[i].y, 1, 1);
+        if (f === 0 && i % 4 === 0) { c.fillRect(stars[i].x - 1, stars[i].y, 3, 1); c.fillRect(stars[i].x, stars[i].y - 1, 1, 3); }
+      }
+      // suelo nevado
+      c.fillStyle = '#E9E4D6'; c.fillRect(0, H - 3, W, 3);
+      c.fillStyle = '#F4EBDD'; for (i = 0; i < W; i++) if (bumps[i]) c.fillRect(i, H - 4, 1, 1);
+      // arboles
+      var lc = function (x, y) { return LIGHTS[(x + y + Math.floor(frame / 18)) % 3]; };
+      spr(c, TREE, 5, H - 3 - TREE.length, false, lc);
+      spr(c, TREE, W - 16, H - 3 - TREE.length, false, function (x, y) { return LIGHTS[(x * 2 + y + Math.floor(frame / 18)) % 3]; });
+      // reno que camina
+      var legs = LEGS[Math.floor(frame / 8) % 2];
+      var dy = H - 3 - DEER.length - legs.length;
+      spr(c, DEER, deer.x, dy, deer.dir < 0);
+      spr(c, legs, deer.x, dy + DEER.length, deer.dir < 0);
+      // trineo con dos renos, cruza de vez en cuando
+      var cyc = ((ts - tStart) % 30000);
+      if (cyc < 10000 && !reduce) {
+        var sx = -52 + cyc / 10000 * (W + 70), sy = 3 + Math.sin(cyc / 450) * 2;
+        var fl = LEGS[Math.floor(frame / 5) % 2];
+        for (i = 1; i <= 7; i++) {
+          c.fillStyle = (i + Math.floor(frame / 4)) % 2 ? '#F4EBDD' : '#E3B95F';
+          c.fillRect(Math.round(sx - i * 3), Math.round(sy + 2 + ((i * 5 + frame) % 5)), 1, 1);
+        }
+        c.fillStyle = '#E3B95F';
+        c.fillRect(Math.round(sx + 13), Math.round(sy + 5), 30, 1);
+        spr(c, SLEIGH, sx, sy, false);
+        spr(c, DEER, sx + 20, sy - 2, false); spr(c, fl, sx + 20, sy - 2 + DEER.length, false);
+        spr(c, DEER, sx + 34, sy - 2, false); spr(c, fl, sx + 34, sy - 2 + DEER.length, false);
+      }
+      // nieve de la franja
+      c.fillStyle = '#F4EBDD';
+      for (i = 0; i < bandSnow.length; i++) c.fillRect(Math.round(bandSnow[i].x + Math.sin(bandSnow[i].p) * 1.5), Math.round(bandSnow[i].y), 1, 1);
+    }
+    function drawSnow() {
+      sc.clearRect(0, 0, sn.width, sn.height);
+      for (var i = 0; i < flakes.length; i++) {
+        var fk = flakes[i];
+        sc.fillStyle = 'rgba(244,235,221,' + fk.o.toFixed(2) + ')';
+        sc.fillRect(Math.round(fk.x + Math.sin(fk.p) * 2), Math.round(fk.y), 1, 1);
+      }
+    }
+    function step() {
+      var i;
+      deer.x += deer.dir * 0.13;
+      if (deer.x > W - 34) deer.dir = -1;
+      if (deer.x < 22) deer.dir = 1;
+      for (i = 0; i < bandSnow.length; i++) {
+        var b = bandSnow[i]; b.y += b.v; b.p += 0.05;
+        if (b.y > H - 4) { b.y = -1; b.x = rnd(0, W); }
+      }
+      for (i = 0; i < flakes.length; i++) {
+        var fk = flakes[i]; fk.y += fk.v; fk.p += 0.03;
+        if (fk.y > sn.height) { fk.y = -1; fk.x = rnd(0, sn.width); }
+      }
+    }
+    function tick(ts) {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden || ts - last < 33) return;
+      last = ts; frame++;
+      step(); drawScene(ts); drawSnow();
+    }
+    function start() {
+      tStart = performance.now() - 2500;
+      sizeScene(); sizeSnow();
+      drawScene(tStart); drawSnow();
+      if (!reduce) raf = requestAnimationFrame(tick);
+    }
+    var rt = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { sizeScene(); sizeSnow(); if (reduce) { drawScene(tStart); drawSnow(); } }, 150);
+    });
+    start();
+  })();
+
+  render();
+  setInterval(function () { if (!dlg.open) render(); }, 60000);
+})();
+</script>
+
+</body></html>
