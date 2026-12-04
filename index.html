@@ -203,24 +203,24 @@ button</style>
   var NOMBRE = 'Juliane'; // Nombre de tu amiga. Vacío muestra "Para ti".
 
   // Un mensaje por puerta (t = título, de = línea en alemán, b = mensaje).
-  // env: true agrega el aviso "Abre la bolsita N de tu caja".
+  // env: true agrega el aviso "Abre la bolsita N".
   // link: { label: 'Escuchar la playlist', href: 'https://...' } agrega un enlace opcional.
   // file: { label, detail, path, filename } agrega un botón para descargar un PDF que va publicado junto a la página.
   var DAYS = {
     1:  { t: 'Empieza diciembre', de: 'Frohe Adventszeit', env: true,
-          b: 'Moin, Juli. Hoy se abre la primera puerta 🎄 Durante 24 días vas a encontrar aquí un detalle solo para ti. No hay nada que hacer, solo abrir, leer y dejar que te saque una sonrisa ✨ Cada día, una bolsita de tu caja y una puerta aquí, una por día y sin adelantarse 😉' },
+          b: 'Moin, Juli. Hoy se abre la primera puerta 🎄 Durante 24 días vas a encontrar aquí un detalle solo para ti. No hay nada que hacer, solo abrir, leer y dejar que te saque una sonrisa ✨ Cada día, una puerta aquí y, casi siempre, una bolsita. Una por día y sin adelantarse 😉' },
     2:  { t: 'Para plantar', de: 'Tulpen für den Frühling', env: true,
           b: 'Hoy el regalo no se abre, se planta 🌷 En tu bolsita hay tres bulbos de tulipán, de colores surtidos. Ponlos en una maceta con tierra, con la punta hacia arriba, y déjalos en un lugar fresco, como un balcón o una ventana fría. Riégalos poco. Mientras afuera todo está gris, ellos trabajan en silencio, y en primavera te devuelven flores ✨ Una cosa buena que empieza en diciembre y florece después 💛' },
     3:  { t: 'Hoy es tu día', de: 'Alles Gute zum Geburtstag!', env: true,
           b: 'Feliz cumpleaños, Juli 🎂🎉 Hoy el calendario te celebra a ti, que siempre te acuerdas de todos. Ojalá tengas un día lleno de cosas lindas, de principio a fin, y que te sientas muy consentida 💛 En tu bolsita hay un regalito para ti, pensado para este día 💎' },
-    4:  { t: 'Nikolaustag', de: 'Schönen Nikolaustag!', env: true,
-          b: 'En Alemania hoy los zapatos se llenan de cositas dulces 🍬 Esta vez te toca a ti: en tu bolsita hay algo para que el día sea un poquito más dulce 🍫🎁' },
+    4:  { t: 'Algo dulce', de: 'Etwas Süßes', env: true,
+          b: 'Hoy no hace falta un motivo especial 🍬 En tu bolsita hay algo para que el día sea un poquito más dulce 🍫🎁' },
     5:  { t: 'Sin prisa', env: false,
           file: { label: 'Tu fondo de pantalla navideño', detail: 'Es una imagen descargable para el fondo del celular, con luces, nieve y un pueblito de Adviento. Descárgala y ponla como fondo de pantalla cuando quieras 📱✨', path: 'fondo-navidad-juli.png', filename: 'Fondo de pantalla navideño.png', btn: 'Descargar imagen' },
           b: 'Hoy no tienes que rendirle cuentas a nadie 🛋️ Un sábado lento también es un plan perfecto: mantita, algo rico (un Franzbrötchen, si encuentras uno 🥐) y cero prisa 💛 Y hoy te dejo un regalito digital: una imagen para el fondo de tu celular, así el Adviento te acompaña todo el mes 🎄' },
-    6:  { t: 'Segundo domingo de Adviento', de: 'Zweiter Advent', env: false,
+    6:  { t: 'Nikolaustag', de: 'Schönen Nikolaustag!', env: false,
           file: { label: 'Tu kit para respirar y volver al presente', detail: 'Una guía corta con ejercicios de respiración y de enraizamiento, para bajar el ritmo cuando lo necesites. No hace falta hacerlos todos: elige el que más te llame la atención y pruébalo cuando quieras 🌿', path: 'kit-enraizamiento.pdf', filename: 'Kit de técnicas de enraizamiento.pdf' },
-          b: 'Ya van dos domingos 🕯️🕯️ Si puedes, regálate diez minutos de silencio con una luz tenue y nada más. El Adviento trata de esperar con calma, y tú te mereces ese descanso ✨ Hoy te dejo también una guía cortita con ejercicios para respirar y bajar el ritmo, para cuando algún día se acelere todo 🌿' },
+          b: 'Hoy sí, Juli: es Nikolaustag 👞✨ (el otro día me adelanté dos días 🙈). En Alemania los zapatos amanecen con cositas dulces 🍬, y el tuyo trae algo distinto: una guía cortita con ejercicios para respirar y bajar el ritmo, para cuando algún día se acelere todo 🌿 Y como también es el segundo domingo de Adviento, si puedes, regálate diez minutos de silencio con una luz tenue 🕯️🕯️' },
     7:  { t: 'Lunes con calma', env: true,
           b: 'Para empezar la semana: no tiene que salir perfecta, solo avanzar un poquito cada día 🌟 Lo vas a hacer muy bien, como siempre 💪 En tu bolsita hay algo chiquito para ayudarte a organizar la semana 📝' },
     8:  { t: 'Haces más cálido el lugar', env: true,
@@ -241,9 +241,9 @@ button</style>
     15: { t: 'Gemütlichkeit', env: true,
           b: 'Tú conoces mejor que yo esa palabra que no se traduce 🤍 Ojalá hoy tengas un buen rato de eso: abrigada, tranquila y a gusto, como en una tarde de Schietwetter hamburgués, con lluvia afuera y todo calentito adentro 🧣☕ Y para completar el plan, en tu bolsita hay algo para que estés todavía más abrigada 🧦' },
     16: { t: 'Gracias', env: true,
-          b: 'Gracias por ser como eres, Juli 🤍 Por acordarte siempre de los demás y por tu manera de estar. Hoy el agradecimiento es para ti 💛 En tu bolsita hay un detallito para tu escritorio 🤍' },
-    17: { t: 'Una canción', env: true,
-          b: 'Hoy ponte una canción que te guste 🎶 y escúchala entera, sin hacer nada más. Puede ser navideña o no. Solo tú y la música 🎧 En tu bolsita hay algo gracioso para sacarte una sonrisa en el escritorio ✏️' },
+          b: 'Hoy toca decirte gracias 🤍 Por los buenos ratos de oficina, por las conversaciones que hacen más ligero el día y por esos detalles pequeños que a veces nadie nota. Una persona suma mucho sin darse cuenta, y tú sumas mucho 💛 En tu bolsita hay un detallito para tu escritorio 🤍' },
+    17: { t: 'Sonrisa de escritorio', env: true,
+          b: 'Hoy un mini reto: busca en tu escritorio algo que te haga sonreír 😄 Los días de trabajo se llevan mejor con pequeños detalles graciosos a la vista ✨ En tu bolsita hay algo gracioso para sacarte una sonrisa mientras trabajas ✏️' },
     18: { t: 'Ya casi', env: true,
           b: 'Falta poquito para las fiestas 🎁 Que el viernes te llegue ligero y que el fin de semana te encuentre descansada y feliz 🌲 En tu bolsita hay algo para acompañar tus próximas lecturas 📖' },
     19: { t: 'Esta canción es tuya', de: 'Ein Lied für dich', env: false,
@@ -263,7 +263,7 @@ button</style>
           b: 'Juli, última puerta, y la más importante 🎁 Todo este calendario dice una sola cosa: ERES QUERIDA 💛 Gracias por existir, y por tu calidez. Que esta noche tengas luz, calma y mucho cariño a tu alrededor 🕯️✨ Frohe Weihnachten, de corazón 🎄' }
   };
 
-  var ESPECIAL = { 3: 'cumpleaños', 4: 'Nikolaus', 6: 'Adviento', 13: 'Adviento', 20: 'Adviento', 24: 'Nochebuena' };
+  var ESPECIAL = { 3: 'cumpleaños', 6: 'Nikolaus', 13: 'Adviento', 20: 'Adviento', 24: 'Nochebuena' };
 
   // ---- Utilidades ----
   var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -381,7 +381,7 @@ button</style>
       $('dlg-de').textContent = data.de || '';
       $('dlg-msg').textContent = data.b;
       $('dlg-env').hidden = !data.env;
-      $('dlg-env-text').textContent = 'Abre la bolsita ' + n + ' de tu caja.';
+      $('dlg-env-text').textContent = 'Abre la bolsita ' + n + '.';
       if (data.link && data.link.href) {
         $('dlg-link').hidden = false;
         $('dlg-link').textContent = data.link.label || 'Abrir enlace';
